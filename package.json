@@ -1,0 +1,14 @@
+{
+  "name": "shopify-auth",
+  "version": "1.0.0",
+  "description": "Serverless Shopify Auth Callback",
+  "main": "handler.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.500.0",
+    "@aws-sdk/lib-dynamodb": "^3.500.0",
+    "axios": "^1.6.7"
+  }
+}

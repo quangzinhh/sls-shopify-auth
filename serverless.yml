@@ -1,0 +1,49 @@
+service: shopify-auth
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: ap-southeast-1
+  environment:
+    DYNAMODB_TABLE: ${self:service}-${sls:stage}-tokens
+    SHOPIFY_CLIENT_ID: ${env:SHOPIFY_CLIENT_ID, 'your_client_id_here'}
+    SHOPIFY_CLIENT_SECRET: ${env:SHOPIFY_CLIENT_SECRET, 'your_client_secret_here'}
+    SHOPIFY_REDIRECT_URI: ${env:SHOPIFY_REDIRECT_URI, 'your_redirect_uri_here'}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:GetItem
+            - dynamodb:UpdateItem
+          Resource: "arn:aws:dynamodb:${aws:region}:*:table/${self:provider.environment.DYNAMODB_TABLE}"
+
+functions:
+  auth:
+    handler: handler.auth
+    events:
+      - httpApi:
+          path: /auth
+          method: get
+
+  authCallback:
+    handler: handler.callback
+    events:
+      - httpApi:
+          path: /auth/callback
+          method: get
+
+resources:
+  Resources:
+    ShopifyTokensTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.DYNAMODB_TABLE}
+        AttributeDefinitions:
+          - AttributeName: shop
+            AttributeType: S
+        KeySchema:
+          - AttributeName: shop
+            KeyType: HASH
+        BillingMode: PAY_PER_REQUEST
